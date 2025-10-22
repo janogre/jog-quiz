@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz App - UI Mockup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .emoji {
+            text-align: center;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .radio-option {
+            flex: 1;
+        }
+
+        .radio-option input[type="radio"] {
+            display: none;
+        }
+
+        .radio-option label {
+            display: block;
+            padding: 15px;
+            background: #f5f7fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .radio-option input[type="radio"]:checked + label {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Quiz Screen Styles */
+        .quiz-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .quiz-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .question-box {
+            background: #f5f7fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+            color: #333;
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .answer-option {
+            background: #f5f7fa;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .answer-option:hover {
+            background: #e8eaf6;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .answer-option.correct {
+            background: #7ED321;
+            color: white;
+            border-color: #7ED321;
+        }
+
+        .answer-option.incorrect {
+            background: #D0021B;
+            color: white;
+            border-color: #D0021B;
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 1.2em;
+            color: #667eea;
+            margin-top: 20px;
+        }
+
+        /* Results Screen Styles */
+        .results-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .score {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .percentage {
+            font-size: 1.5em;
+            opacity: 0.9;
+        }
+
+        .summary {
+            background: #f5f7fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 10px;
+            background: #e0e0e0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .nav-btn.active {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Screen 1: Setup -->
+        <div class="screen active" id="setupScreen">
+            <div class="emoji">🎯</div>
+            <h1>QUIZ APP</h1>
+
+            <div class="form-group">
+                <label for="playerName">Ditt navn:</label>
+                <input type="text" id="playerName" placeholder="Skriv inn navnet ditt...">
+            </div>
+
+            <div class="form-group">
+                <label for="category">Velg kategori:</label>
+                <select id="category">
+                    <option value="">Velg en kategori...</option>
+                    <option value="9">Generell kunnskap</option>
+                    <option value="11">Underholdning: Film</option>
+                    <option value="12">Underholdning: Musikk</option>
+                    <option value="14">Underholdning: TV</option>
+                    <option value="15">Underholdning: Videospill</option>
+                    <option value="18">Vitenskap: Datamaskiner</option>
+                    <option value="19">Vitenskap: Matematikk</option>
+                    <option value="21">Sport</option>
+                    <option value="22">Geografi</option>
+                    <option value="23">Historie</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="numQuestions">Antall spørsmål:</label>
+                <select id="numQuestions">
+                    <option value="5">5 spørsmål</option>
+                    <option value="10" selected>10 spørsmål</option>
+                    <option value="15">15 spørsmål</option>
+                    <option value="20">20 spørsmål</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Vanskelighetsgrad:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="easy" name="difficulty" value="easy">
+                        <label for="easy">Lett</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="medium" name="difficulty" value="medium" checked>
+                        <label for="medium">Middels</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="hard" name="difficulty" value="hard">
+                        <label for="hard">Vanskelig</label>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn">START QUIZ</button>
+        </div>
+
+        <!-- Screen 2: Quiz -->
+        <div class="screen" id="quizScreen">
+            <div class="quiz-header">
+                <div class="quiz-info">
+                    <div><strong>Spiller:</strong> John Doe</div>
+                    <div><strong>Spørsmål:</strong> 3/10</div>
+                </div>
+                <div class="quiz-info">
+                    <div><strong>Kategori:</strong> Generell kunnskap</div>
+                    <div><strong>Poeng:</strong> 2/2</div>
+                </div>
+            </div>
+
+            <div class="question-box">
+                Hva er hovedstaden i Norge?
+            </div>
+
+            <div class="answer-option">
+                <strong>A)</strong> Stockholm
+            </div>
+            <div class="answer-option correct">
+                <strong>B)</strong> Oslo
+            </div>
+            <div class="answer-option">
+                <strong>C)</strong> København
+            </div>
+            <div class="answer-option">
+                <strong>D)</strong> Helsinki
+            </div>
+
+            <div class="timer">
+                ⏱️ Tid: 15s
+            </div>
+        </div>
+
+        <!-- Screen 3: Results -->
+        <div class="screen" id="resultsScreen">
+            <div class="emoji">🎉</div>
+            <h1>QUIZ FULLFØRT!</h1>
+
+            <h2 style="text-align: center; color: #333; margin: 20px 0;">
+                Gratulerer, John Doe!
+            </h2>
+
+            <div class="results-box">
+                <div>Din poengsum</div>
+                <div class="score">8 / 10</div>
+                <div class="percentage">80%</div>
+            </div>
+
+            <div style="text-align: center; color: #666; margin: 20px 0;">
+                <div><strong>Kategori:</strong> Generell kunnskap</div>
+                <div><strong>Vanskelighetsgrad:</strong> Middels</div>
+            </div>
+
+            <div class="summary">
+                <h3 style="text-align: center; margin-bottom: 15px; color: #333;">Oppsummering</h3>
+                <div class="summary-item">
+                    <span>✓ Riktig:</span>
+                    <strong>8</strong>
+                </div>
+                <div class="summary-item">
+                    <span>✗ Feil:</span>
+                    <strong>2</strong>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn">SPILL IGJEN</button>
+                <button class="btn btn-secondary">NYTT OPPSETT</button>
+            </div>
+        </div>
+
+        <!-- Navigation for mockup -->
+        <div class="nav-buttons">
+            <button class="nav-btn active" onclick="showScreen('setupScreen', this)">Oppsett</button>
+            <button class="nav-btn" onclick="showScreen('quizScreen', this)">Quiz</button>
+            <button class="nav-btn" onclick="showScreen('resultsScreen', this)">Resultat</button>
+        </div>
+    </div>
+
+    <script>
+        function showScreen(screenId, button) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+
+            // Show selected screen
+            document.getElementById(screenId).classList.add('active');
+
+            // Update button states
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            button.classList.add('active');
+        }
+    </script>
+</body>
+</html>
