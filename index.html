@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 650px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .screen {
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .emoji {
+            text-align: center;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .radio-option {
+            flex: 1;
+        }
+
+        .radio-option input[type="radio"] {
+            display: none;
+        }
+
+        .radio-option label {
+            display: block;
+            padding: 15px 10px;
+            background: #f5f7fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95em;
+        }
+
+        .radio-option input[type="radio"]:checked + label {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .quiz-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .quiz-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .question-box {
+            background: #f5f7fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-size: 1.15em;
+            color: #333;
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.6;
+        }
+
+        .answer-option {
+            background: #f5f7fa;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+
+        .answer-option:hover:not(.disabled) {
+            background: #e8eaf6;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .answer-option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .answer-option.correct {
+            background: #7ED321;
+            color: white;
+            border-color: #7ED321;
+            animation: pulse 0.5s;
+        }
+
+        .answer-option.incorrect {
+            background: #D0021B;
+            color: white;
+            border-color: #D0021B;
+            animation: shake 0.5s;
+        }
+
+        .answer-option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 1.3em;
+            color: #667eea;
+            margin-top: 20px;
+            font-weight: 600;
+        }
+
+        .timer.warning {
+            color: #D0021B;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .results-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .score {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .percentage {
+            font-size: 1.5em;
+            opacity: 0.9;
+        }
+
+        .summary {
+            background: #f5f7fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #f5f7fa;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #ffebee;
+            border: 2px solid #D0021B;
+            color: #D0021B;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .info-text {
+            text-align: center;
+            color: #666;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .radio-group {
+                flex-direction: column;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .quiz-info {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Screen 1: Setup -->
+        <div class="screen active" id="setupScreen">
+            <div class="emoji">🎯</div>
+            <h1>QUIZ APP</h1>
+
+            <form id="setupForm">
+                <div class="form-group">
+                    <label for="playerName">Ditt navn:</label>
+                    <input type="text" id="playerName" placeholder="Skriv inn navnet ditt..." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Velg kategori:</label>
+                    <select id="category" required>
+                        <option value="">Velg en kategori...</option>
+                        <option value="9">Generell kunnskap</option>
+                        <option value="11">Underholdning: Film</option>
+                        <option value="12">Underholdning: Musikk</option>
+                        <option value="14">Underholdning: TV</option>
+                        <option value="15">Underholdning: Videospill</option>
+                        <option value="18">Vitenskap: Datamaskiner</option>
+                        <option value="19">Vitenskap: Matematikk</option>
+                        <option value="21">Sport</option>
+                        <option value="22">Geografi</option>
+                        <option value="23">Historie</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="numQuestions">Antall spørsmål:</label>
+                    <select id="numQuestions">
+                        <option value="5">5 spørsmål</option>
+                        <option value="10" selected>10 spørsmål</option>
+                        <option value="15">15 spørsmål</option>
+                        <option value="20">20 spørsmål</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Vanskelighetsgrad:</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="easy" name="difficulty" value="easy">
+                            <label for="easy">Lett</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="medium" name="difficulty" value="medium" checked>
+                            <label for="medium">Middels</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="hard" name="difficulty" value="hard">
+                            <label for="hard">Vanskelig</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">START QUIZ</button>
+            </form>
+        </div>
+
+        <!-- Screen 2: Loading -->
+        <div class="screen" id="loadingScreen">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Henter spørsmål...</p>
+            </div>
+        </div>
+
+        <!-- Screen 3: Quiz -->
+        <div class="screen" id="quizScreen">
+            <div class="quiz-header">
+                <div class="quiz-info">
+                    <div><strong>Spiller:</strong> <span id="playerNameDisplay"></span></div>
+                    <div><strong>Spørsmål:</strong> <span id="questionNumber"></span></div>
+                </div>
+                <div class="quiz-info">
+                    <div><strong>Kategori:</strong> <span id="categoryDisplay"></span></div>
+                    <div><strong>Poeng:</strong> <span id="scoreDisplay">0</span></div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="question-box" id="questionText">
+                Laster spørsmål...
+            </div>
+
+            <div id="answersContainer">
+                <!-- Answers will be inserted here -->
+            </div>
+
+            <div class="timer" id="timer">
+                ⏱️ Tid: <span id="timeRemaining">30</span>s
+            </div>
+        </div>
+
+        <!-- Screen 4: Results -->
+        <div class="screen" id="resultsScreen">
+            <div class="emoji">🎉</div>
+            <h1>QUIZ FULLFØRT!</h1>
+
+            <h2 style="text-align: center; color: #333; margin: 20px 0;">
+                Gratulerer, <span id="resultsPlayerName"></span>!
+            </h2>
+
+            <div class="results-box">
+                <div>Din poengsum</div>
+                <div class="score"><span id="finalScore">0</span> / <span id="totalQuestions">10</span></div>
+                <div class="percentage"><span id="percentageScore">0</span>%</div>
+            </div>
+
+            <div class="info-text">
+                <div><strong>Kategori:</strong> <span id="resultsCategoryDisplay"></span></div>
+                <div><strong>Vanskelighetsgrad:</strong> <span id="resultsDifficultyDisplay"></span></div>
+            </div>
+
+            <div class="summary">
+                <h3 style="text-align: center; margin-bottom: 15px; color: #333;">Oppsummering</h3>
+                <div class="summary-item">
+                    <span>✓ Riktig:</span>
+                    <strong id="correctAnswers">0</strong>
+                </div>
+                <div class="summary-item">
+                    <span>✗ Feil:</span>
+                    <strong id="incorrectAnswers">0</strong>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" id="playAgainBtn">SPILL IGJEN</button>
+                <button class="btn btn-secondary" id="newSetupBtn">NYTT OPPSETT</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let gameState = {
+            playerName: '',
+            category: '',
+            categoryName: '',
+            numQuestions: 10,
+            difficulty: 'medium',
+            questions: [],
+            currentQuestionIndex: 0,
+            score: 0,
+            timePerQuestion: 30,
+            timer: null,
+            timeRemaining: 30
+        };
+
+        // Category names mapping
+        const categoryNames = {
+            '9': 'Generell kunnskap',
+            '11': 'Film',
+            '12': 'Musikk',
+            '14': 'TV',
+            '15': 'Videospill',
+            '18': 'Datamaskiner',
+            '19': 'Matematikk',
+            '21': 'Sport',
+            '22': 'Geografi',
+            '23': 'Historie'
+        };
+
+        // Difficulty names mapping
+        const difficultyNames = {
+            'easy': 'Lett',
+            'medium': 'Middels',
+            'hard': 'Vanskelig'
+        };
+
+        // Utility functions
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function decodeHTML(html) {
+            const txt = document.createElement('textarea');
+            txt.innerHTML = html;
+            return txt.value;
+        }
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // Setup form submission
+        document.getElementById('setupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            gameState.playerName = document.getElementById('playerName').value.trim();
+            gameState.category = document.getElementById('category').value;
+            gameState.categoryName = categoryNames[gameState.category];
+            gameState.numQuestions = parseInt(document.getElementById('numQuestions').value);
+            gameState.difficulty = document.querySelector('input[name="difficulty"]:checked').value;
+            gameState.currentQuestionIndex = 0;
+            gameState.score = 0;
+
+            await fetchQuestions();
+        });
+
+        // Fetch questions from Open Trivia DB
+        async function fetchQuestions() {
+            showScreen('loadingScreen');
+
+            const url = `https://opentdb.com/api.php?amount=${gameState.numQuestions}&category=${gameState.category}&difficulty=${gameState.difficulty}&type=multiple`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.response_code === 0 && data.results.length > 0) {
+                    gameState.questions = data.results.map(q => ({
+                        question: decodeHTML(q.question),
+                        correctAnswer: decodeHTML(q.correct_answer),
+                        incorrectAnswers: q.incorrect_answers.map(a => decodeHTML(a)),
+                        allAnswers: shuffleArray([
+                            decodeHTML(q.correct_answer),
+                            ...q.incorrect_answers.map(a => decodeHTML(a))
+                        ])
+                    }));
+
+                    startQuiz();
+                } else {
+                    showError('Kunne ikke hente spørsmål. Vennligst prøv igjen.');
+                }
+            } catch (error) {
+                showError('Nettverksfeil. Sjekk internettforbindelsen din og prøv igjen.');
+            }
+        }
+
+        function showError(message) {
+            const loadingScreen = document.getElementById('loadingScreen');
+            loadingScreen.innerHTML = `
+                <div class="error">
+                    <h3>Feil!</h3>
+                    <p>${message}</p>
+                </div>
+                <button class="btn" onclick="showScreen('setupScreen')">Tilbake</button>
+            `;
+        }
+
+        // Start the quiz
+        function startQuiz() {
+            showScreen('quizScreen');
+            document.getElementById('playerNameDisplay').textContent = gameState.playerName;
+            document.getElementById('categoryDisplay').textContent = gameState.categoryName;
+            displayQuestion();
+        }
+
+        // Display current question
+        function displayQuestion() {
+            const question = gameState.questions[gameState.currentQuestionIndex];
+
+            // Update header
+            document.getElementById('questionNumber').textContent =
+                `${gameState.currentQuestionIndex + 1}/${gameState.numQuestions}`;
+            document.getElementById('scoreDisplay').textContent =
+                `${gameState.score}/${gameState.currentQuestionIndex}`;
+
+            // Update progress bar
+            const progress = ((gameState.currentQuestionIndex + 1) / gameState.numQuestions) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+
+            // Display question
+            document.getElementById('questionText').textContent = question.question;
+
+            // Display answers
+            const answersContainer = document.getElementById('answersContainer');
+            answersContainer.innerHTML = '';
+
+            question.allAnswers.forEach((answer, index) => {
+                const answerDiv = document.createElement('div');
+                answerDiv.className = 'answer-option';
+                answerDiv.textContent = answer;
+                answerDiv.addEventListener('click', () => selectAnswer(answer, answerDiv));
+                answersContainer.appendChild(answerDiv);
+            });
+
+            // Start timer
+            startTimer();
+        }
+
+        // Timer functionality
+        function startTimer() {
+            gameState.timeRemaining = gameState.timePerQuestion;
+            updateTimerDisplay();
+
+            clearInterval(gameState.timer);
+            gameState.timer = setInterval(() => {
+                gameState.timeRemaining--;
+                updateTimerDisplay();
+
+                if (gameState.timeRemaining <= 0) {
+                    clearInterval(gameState.timer);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const timerElement = document.getElementById('timer');
+            document.getElementById('timeRemaining').textContent = gameState.timeRemaining;
+
+            if (gameState.timeRemaining <= 10) {
+                timerElement.classList.add('warning');
+            } else {
+                timerElement.classList.remove('warning');
+            }
+        }
+
+        function handleTimeout() {
+            const question = gameState.questions[gameState.currentQuestionIndex];
+            showCorrectAnswer(null, question.correctAnswer);
+            setTimeout(nextQuestion, 2000);
+        }
+
+        // Handle answer selection
+        function selectAnswer(selectedAnswer, answerElement) {
+            clearInterval(gameState.timer);
+
+            const question = gameState.questions[gameState.currentQuestionIndex];
+            const isCorrect = selectedAnswer === question.correctAnswer;
+
+            if (isCorrect) {
+                gameState.score++;
+                answerElement.classList.add('correct');
+            } else {
+                answerElement.classList.add('incorrect');
+                showCorrectAnswer(selectedAnswer, question.correctAnswer);
+            }
+
+            // Disable all answers
+            document.querySelectorAll('.answer-option').forEach(option => {
+                option.classList.add('disabled');
+                option.style.pointerEvents = 'none';
+            });
+
+            // Move to next question after delay
+            setTimeout(nextQuestion, 2500);
+        }
+
+        function showCorrectAnswer(selectedAnswer, correctAnswer) {
+            document.querySelectorAll('.answer-option').forEach(option => {
+                if (option.textContent === correctAnswer) {
+                    option.classList.add('correct');
+                }
+            });
+        }
+
+        // Move to next question or show results
+        function nextQuestion() {
+            gameState.currentQuestionIndex++;
+
+            if (gameState.currentQuestionIndex < gameState.questions.length) {
+                displayQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // Show results screen
+        function showResults() {
+            showScreen('resultsScreen');
+
+            document.getElementById('resultsPlayerName').textContent = gameState.playerName;
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('totalQuestions').textContent = gameState.numQuestions;
+
+            const percentage = Math.round((gameState.score / gameState.numQuestions) * 100);
+            document.getElementById('percentageScore').textContent = percentage;
+
+            document.getElementById('resultsCategoryDisplay').textContent = gameState.categoryName;
+            document.getElementById('resultsDifficultyDisplay').textContent = difficultyNames[gameState.difficulty];
+
+            document.getElementById('correctAnswers').textContent = gameState.score;
+            document.getElementById('incorrectAnswers').textContent = gameState.numQuestions - gameState.score;
+        }
+
+        // Button handlers
+        document.getElementById('playAgainBtn').addEventListener('click', async () => {
+            gameState.currentQuestionIndex = 0;
+            gameState.score = 0;
+            await fetchQuestions();
+        });
+
+        document.getElementById('newSetupBtn').addEventListener('click', () => {
+            showScreen('setupScreen');
+            document.getElementById('setupForm').reset();
+        });
+    </script>
+</body>
+</html>
